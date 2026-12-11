@@ -62,8 +62,31 @@ namespace SleepLockout
 
             var menu = new Forms.ContextMenuStrip();
             menu.Items.Add("Open Settings", null, (_, _) => OpenSettings());
+            menu.Items.Add("Quit SleepLockout", null, (_, _) => QuitApp());
             _trayIcon.ContextMenuStrip = menu;
             _trayIcon.DoubleClick += (_, _) => OpenSettings();
+        }
+
+        private void QuitApp()
+        {
+            var config = LockoutConfig.Load();
+            if (config.AreSettingsLocked())
+            {
+                System.Windows.MessageBox.Show(
+                    "SleepLockout cannot be closed within 30 minutes of bedtime.",
+                    "Locked",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
+            SleepLockout.MainWindow.ForceQuit = true;
+            if (_trayIcon != null)
+            {
+                _trayIcon.Visible = false;
+                _trayIcon.Dispose();
+            }
+            Shutdown();
         }
 
         private void OpenSettings()

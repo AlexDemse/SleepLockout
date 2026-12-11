@@ -83,10 +83,38 @@ namespace SleepLockout
 
         private void Window_Closing(object? sender, CancelEventArgs e)
         {
-            if (!ForceQuit)
+            if (ForceQuit) return;
+
+            var config = LockoutConfig.Load();
+            if (config.AreSettingsLocked())
             {
                 e.Cancel = true;
                 Hide();
+                return;
+            }
+
+            var result = System.Windows.MessageBox.Show(
+                "Minimize SleepLockout to the system tray?\n\n" +
+                "• Yes — Minimize to system tray (keeps schedule active)\n" +
+                "• No — Fully close SleepLockout\n" +
+                "• Cancel — Stay on settings",
+                "Close SleepLockout",
+                MessageBoxButton.YesNoCancel,
+                MessageBoxImage.Question);
+
+            if (result == MessageBoxResult.Yes)
+            {
+                e.Cancel = true;
+                Hide();
+            }
+            else if (result == MessageBoxResult.No)
+            {
+                ForceQuit = true;
+                System.Windows.Application.Current.Shutdown();
+            }
+            else
+            {
+                e.Cancel = true;
             }
         }
     }
