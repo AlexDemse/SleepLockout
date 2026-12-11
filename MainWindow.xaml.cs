@@ -83,7 +83,6 @@ namespace SleepLockout
 
         private void Window_Closing(object? sender, CancelEventArgs e)
         {
-            // Hide to system tray instead of exiting when clicking X
             if (!ForceQuit)
             {
                 e.Cancel = true;
