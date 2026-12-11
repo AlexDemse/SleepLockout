@@ -55,7 +55,7 @@ namespace SleepLockout
         {
             _trayIcon = new Forms.NotifyIcon
             {
-                Icon = SystemIcons.Shield,
+                Icon = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath!) ?? SystemIcons.Shield,
                 Text = "SleepLockout Active",
                 Visible = true
             };
