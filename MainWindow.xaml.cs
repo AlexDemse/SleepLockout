@@ -1,23 +1,94 @@
-﻿using System.Text;
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
-namespace SleepLockout;
-
-/// <summary>
-/// Interaction logic for MainWindow.xaml
-/// </summary>
-public partial class MainWindow : Window
+namespace SleepLockout
 {
-    public MainWindow()
+    public partial class MainWindow : Window
     {
-        InitializeComponent();
+        public static bool ForceQuit { get; set; } = false;
+
+        public MainWindow()
+        {
+            InitializeComponent();
+            LoadSettingsIntoUI();
+        }
+
+        public void LoadSettingsIntoUI()
+        {
+            var config = LockoutConfig.Load();
+            BedtimeBox.Text = config.Bedtime.ToString(@"hh\:mm");
+            DurationBox.Text = config.DurationHours.ToString();
+
+            ChkMon.IsChecked = config.ActiveDays.Contains(DayOfWeek.Monday);
+            ChkTue.IsChecked = config.ActiveDays.Contains(DayOfWeek.Tuesday);
+            ChkWed.IsChecked = config.ActiveDays.Contains(DayOfWeek.Wednesday);
+            ChkThu.IsChecked = config.ActiveDays.Contains(DayOfWeek.Thursday);
+            ChkFri.IsChecked = config.ActiveDays.Contains(DayOfWeek.Friday);
+            ChkSat.IsChecked = config.ActiveDays.Contains(DayOfWeek.Saturday);
+            ChkSun.IsChecked = config.ActiveDays.Contains(DayOfWeek.Sunday);
+
+            bool locked = config.AreSettingsLocked();
+            BedtimeBox.IsEnabled = !locked;
+            DurationBox.IsEnabled = !locked;
+            DaysPanel.IsEnabled = !locked;
+            SaveButton.IsEnabled = !locked;
+
+            StatusBanner.Text = locked
+                ? "Settings locked (within 30 mins of bedtime)."
+                : "Settings unlocked — edits allowed.";
+            StatusBanner.Foreground = locked
+                ? System.Windows.Media.Brushes.OrangeRed
+                : System.Windows.Media.Brushes.LightGreen;
+        }
+
+        private void SaveButton_Click(object sender, RoutedEventArgs e)
+        {
+            var config = LockoutConfig.Load();
+            if (config.AreSettingsLocked())
+            {
+                System.Windows.MessageBox.Show("Settings are locked right now!", "Locked", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (!TimeSpan.TryParse(BedtimeBox.Text, out TimeSpan parsedTime) || parsedTime.TotalHours >= 24)
+            {
+                System.Windows.MessageBox.Show("Enter a valid 24-hour time like 00:30 or 23:00.", "Invalid Time");
+                return;
+            }
+
+            if (!double.TryParse(DurationBox.Text, out double parsedHours) || parsedHours <= 0 || parsedHours > 24)
+            {
+                System.Windows.MessageBox.Show("Enter a valid duration between 0.01 and 24 hours.", "Invalid Duration");
+                return;
+            }
+
+            var days = new List<DayOfWeek>();
+            if (ChkMon.IsChecked == true) days.Add(DayOfWeek.Monday);
+            if (ChkTue.IsChecked == true) days.Add(DayOfWeek.Tuesday);
+            if (ChkWed.IsChecked == true) days.Add(DayOfWeek.Wednesday);
+            if (ChkThu.IsChecked == true) days.Add(DayOfWeek.Thursday);
+            if (ChkFri.IsChecked == true) days.Add(DayOfWeek.Friday);
+            if (ChkSat.IsChecked == true) days.Add(DayOfWeek.Saturday);
+            if (ChkSun.IsChecked == true) days.Add(DayOfWeek.Sunday);
+
+            config.Bedtime = parsedTime;
+            config.DurationHours = parsedHours;
+            config.ActiveDays = days;
+            config.Save();
+
+            System.Windows.MessageBox.Show("Schedule saved!", "SleepLockout", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        private void Window_Closing(object? sender, CancelEventArgs e)
+        {
+            // Hide to system tray instead of exiting when clicking X
+            if (!ForceQuit)
+            {
+                e.Cancel = true;
+                Hide();
+            }
+        }
     }
 }
