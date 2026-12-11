@@ -1,0 +1,29 @@
+﻿<Window x:Class="SleepLockout.OverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        Topmost="True"
+        ShowInTaskbar="False"
+        Background="#050505"
+        Closing="Window_Closing">
+    <Grid>
+        <StackPanel x:Name="CenterPanel" HorizontalAlignment="Center" VerticalAlignment="Center" Height="516" Width="852">
+            <TextBlock Text="SLEEP LOCKOUT ACTIVE" 
+                       Foreground="#555555" FontSize="15" FontWeight="SemiBold"
+                       HorizontalAlignment="Center" Margin="0,0,0,10"/>
+
+            <TextBlock x:Name="CountdownText" Text="06:00:00" 
+                       Foreground="#CCCCCC" FontSize="68" FontWeight="Light"
+                       HorizontalAlignment="Center" Margin="0,0,0,36"/>
+
+            <Button Content="Shut Down PC" 
+                    Width="220" Height="54"
+                    FontSize="18" FontWeight="SemiBold"
+                    Background="#1C1C1C" Foreground="#FFFFFF"
+                    BorderBrush="#333333" BorderThickness="1"
+                    Cursor="Hand"
+                    Click="ShutdownButton_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>
